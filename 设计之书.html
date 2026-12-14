@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>设计之书 · The Design Encyclopedia</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/book.css">
+</head>
+<body>
+
+<!-- 颗粒背景：AI Canvas NoiseBg 的原生移植层（主题色联动、鼠标照亮） -->
+<canvas id="noiseBg" aria-hidden="true"></canvas>
+
+<!-- 顶栏 -->
+<header class="topbar">
+  <a class="logo" href="#" id="logoHome"><div class="logo-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9.4c-2.9-2.2-7-2.6-10.8-1.4v14.6c3.8-1.2 7.9-.8 10.8 1.4V9.4Z" fill="#fff"/><path d="M16 9.4c2.9-2.2 7-2.6 10.8-1.4v14.6c-3.8-1.2-7.9-.8-10.8 1.4V9.4Z" fill="#fff" opacity=".82"/><path d="m16 2 .9 2.6 2.7.9-2.7.9L16 9l-.9-2.6-2.7-.9 2.7-.9L16 2Z" fill="#fff"/></svg></div><div class="logo-txt">设计之书 <span>/ Encyclopedia</span></div></a>
+  <nav class="top-nav" aria-label="主导航">
+    <span class="nav-slider" id="navSlider" aria-hidden="true"></span>
+    <button class="nav-tab on" data-view="cover" data-i18n="nav_cover">封面</button>
+    <button class="nav-tab" data-view="contents" data-i18n="nav_contents">目录</button>
+    <button class="nav-tab" data-view="lexicon" data-i18n="nav_lexicon">词条</button>
+    <button class="nav-tab" data-view="gallery" data-i18n="nav_gallery">示例</button>
+  </nav>
+  <div class="top-right">
+    <div class="search-wrap">
+      <div class="search-box">
+        <span class="s-ic">⌕</span>
+        <input type="text" id="searchInput" data-i18n-ph="search_ph" placeholder="检索名词、定律、法则、示例…" autocomplete="off">
+        <span class="s-kbd">Ctrl K</span>
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn lang-btn" id="langBtn" title="切换语言 / Switch language">中</button>
+      <button class="icon-btn" id="favBtn" title="我的收藏">☆<span class="fav-count" id="favBadge" style="display:none">0</span></button>
+      <button class="icon-btn" id="paletteBtn" title="主题色">◐</button>
+      <button class="icon-btn" id="themeBtn" title="切换主题">☀</button>
+    </div>
+  </div>
+</header>
+
+<!-- 主题色选择面板 -->
+<div class="palette-panel" id="palettePanel">
+  <div class="pp-head"><span data-i18n="palette_title">点缀色</span> <span>Accent Color</span></div>
+  <div class="pp-swatches" id="ppSwatches"></div>
+  <div class="pp-custom">
+    <label class="pp-custom-btn" title="自定义颜色">
+      <span class="pp-custom-wheel"></span>
+      <span data-i18n="palette_custom">自定义</span>
+      <input type="color" id="ppCustomColor" value="#e8985a">
+    </label>
+    <button class="pp-reset" id="ppReset" data-i18n="palette_reset">恢复默认</button>
+  </div>
+  <div class="pp-note" data-i18n="palette_note">仅改变界面点缀色，黑白灰基底与示例内容保持不变</div>
+</div>
+
+<main class="main">
+
+  <!-- ============ 封面 ============ -->
+  <section class="view active" id="view-cover">
+    <div class="book-cover">
+      <div class="cover-glow g1"></div><div class="cover-glow g2"></div>
+      <div class="cover-inner">
+        <div class="cover-brand"><div class="cover-logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9.4c-2.9-2.2-7-2.6-10.8-1.4v14.6c3.8-1.2 7.9-.8 10.8 1.4V9.4Z" fill="#fff"/><path d="M16 9.4c2.9-2.2 7-2.6 10.8-1.4v14.6c-3.8-1.2-7.9-.8-10.8 1.4V9.4Z" fill="#fff" opacity=".82"/><path d="m16 2 .9 2.6 2.7.9-2.7.9L16 9l-.9-2.6-2.7-.9 2.7-.9L16 2Z" fill="#fff"/></svg></div><span class="cover-brand-txt">THE DESIGN ENCYCLOPEDIA</span></div>
+        <div class="cover-meta">A VISUAL COMPENDIUM OF DESIGN · 2026 EDITION</div>
+        <h1 class="cover-title">设计<em>之书</em></h1>
+        <div class="cover-sub">The Design Encyclopedia</div>
+        <div class="cover-rule"><span></span><i>✦</i><span></span></div>
+        <p class="cover-desc" data-i18n="cover_desc">一部关于设计的视觉百科全书。从名词术语到 UX 定律，从排版法则到动效原理，从设计系统到可直接取用的视觉示例——在这里检索、理解、对照、取用。</p>
+        <div class="cover-stats">
+          <div class="cs"><b id="demoCount">0</b><span data-i18n="stat_demo">视觉示例</span></div>
+          <div class="cs"><b id="kbCount">0</b><span data-i18n="stat_kb">知识词条</span></div>
+          <div class="cs"><b id="catCount">0</b><span data-i18n="stat_cat">分类维度</span></div>
+        </div>
+        <div class="cover-cta">
+          <button class="btn-primary" id="goContents" data-i18n="cta_contents">翻开目录 →</button>
+          <button class="btn-ghost" id="goGallery" data-i18n="cta_gallery">浏览示例</button>
+        </div>
+      </div>
+      <div class="cover-edition" data-i18n="cover_edition">VOL. 01 · 设计知识 &amp; 视觉示例</div>
+      <button class="cover-next" id="coverNext" title="向下翻阅详情"><span>↓</span><em data-i18n="cover_next">向下翻阅</em></button>
+    </div>
+
+    <div class="cover-detail" id="coverDetail">
+    <!-- 分类预览 -->
+    <div class="section-block">
+      <div class="block-head"><div><span class="bh-idx">01</span><h2 data-i18n="sec_cat">分类总览</h2><em data-i18n-alt="sec_cat">Explore by Category</em></div><p data-i18n="sec_cat_sub">两大部分，按学科脉络有序排列，点击进入任一分类。</p></div>
+      <div class="cover-cats" id="coverCats"></div>
+    </div>
+
+    <!-- 精选词条 -->
+    <div class="section-block">
+      <div class="block-head"><div><span class="bh-idx">02</span><h2 data-i18n="sec_pick">精选词条</h2><em data-i18n-alt="sec_pick">Editor's Picks</em></div><p data-i18n="sec_pick_sub">从知识库中挑选的高频核心概念，点击展开完整释义。</p></div>
+      <div class="pick-rail" id="pickRail">
+        <div class="pick-grid" id="coverPicks" tabindex="0" role="list" aria-label="精选词条横向列表"></div>
+        <div class="pick-axis" id="pickAxis" role="scrollbar" aria-controls="coverPicks" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><span class="pick-axis-thumb"></span></div>
+      </div>
+    </div>
+    </div><!-- /cover-detail -->
+  </section>
+
+  <!-- ============ 目录 ============ -->
+  <section class="view" id="view-contents">
+    <div class="contents-box" id="contentsBox"></div>
+  </section>
+
+  <!-- ============ 词条 ============ -->
+  <section class="view" id="view-lexicon">
+    <div class="gallery-body">
+      <aside class="gallery-rail" id="kbRail" aria-label="词条三级分类导航"></aside>
+      <div class="gallery-content">
+        <div class="gc-head"><div class="gc-title" id="gcKbTitle"></div><div class="gc-count" id="kbResultCount"></div></div>
+        <div class="kb-grid" id="kbGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 示例 ============ -->
+  <section class="view" id="view-gallery">
+    <div class="gallery-body">
+      <aside class="gallery-rail" id="galleryRail" aria-label="三级分类导航"></aside>
+      <div class="gallery-content">
+        <div class="gc-head"><div class="gc-title" id="gcTitle"></div><div class="gc-count" id="demoResultCount"></div></div>
+        <div class="grid" id="demoGrid"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- 词条详情抽屉 -->
+<div class="drawer-mask" id="drawerMask"></div>
+<aside class="drawer" id="kbDrawer">
+  <button class="drawer-close" title="关闭">×</button>
+  <div class="drawer-inner" id="kbBody"></div>
+</aside>
+
+<!-- 示例详情抽屉 -->
+<aside class="drawer drawer-wide" id="demoDrawer">
+  <button class="drawer-close" title="关闭">×</button>
+  <div class="drawer-inner">
+    <div class="demo-detail-stage stage" id="demoDetailStage"></div>
+    <div id="demoBody"></div>
+  </div>
+</aside>
+
+<!-- 收藏面板 -->
+<aside class="fav-panel" id="favPanel">
+  <div class="fp-head"><h3 data-i18n="fav_title">我的收藏</h3><button id="favClose">×</button></div>
+  <p class="fp-sub" data-i18n="fav_sub">收藏的词条与示例会保存在本地</p>
+  <div id="favList"></div>
+</aside>
+
+<!-- 悬浮预览层：标题 / 舞台 / 操作 三块同宽圆角矩形，上下分布式构图 -->
+<div class="zoom-overlay" id="zoomOverlay">
+  <button class="zoom-close" id="zoomClose" title="关闭 (Esc)"><span>×</span></button>
+  <div class="zoom-stack">
+    <!-- 上部：标题（居中，略下移） -->
+    <div class="zoom-topbar">
+      <button class="zoom-back" id="zoomBack" style="display:none" data-i18n="back_to_kb">← 返回词条</button>
+      <div class="zoom-title"><b id="zoomName"></b></div>
+    </div>
+    <!-- 中部：舞台 -->
+    <div class="zoom-stage" id="zoomStage"></div>
+    <!-- 下部：操作 -->
+    <div class="zoom-bottombar">
+      <div class="zoom-actions">
+        <button class="zoom-copy" id="zoomCopy"><span>✦</span> <span data-i18n="copy_prompt">复制 Prompt</span></button>
+        <button class="zoom-code" id="zoomCode"><span>{ }</span> <span data-i18n="view_code">查看代码</span></button>
+        <button class="zoom-fav zoom-ico" id="zoomFav" title="收藏" aria-label="收藏">☆</button>
+        <button class="zoom-replay zoom-ico" id="zoomReplay" title="重新播放" aria-label="重新播放"><span class="replay-glyph">↻</span><span class="zoom-tip" data-i18n="replay">重新播放</span></button>
+      </div>
+    </div>
+    <!-- 代码面板：点击“查看代码”后在下方单独展开的圆角矩形框 -->
+    <div class="zoom-codepanel" id="zoomCodePanel"><pre id="zoomCodeText"></pre>
+      <button class="zoom-code-copy" id="zoomCodeCopy"><span data-i18n="copy_code">复制代码</span></button></div>
+  </div>
+</div>
+
+<button class="backtop" id="backtop" title="返回顶部">↑</button>
+<div class="toast" id="toast"></div>
+
+<script src="js/data.js"></script>
+<script src="js/knowledge.js"></script>
+<script src="js/expand.js"></script>
+<script src="js/plus.js"></script>
+<script src="js/subdivide.js"></script>
+<script src="js/enhance.js"></script>
+<script src="js/dedupe.js"></script>
+<script src="js/theme-demos.js"></script>
+<script src="js/polish.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/i18n-content.js"></script>
+<script src="js/app.js"></script>
+<script src="js/noise-bg.js"></script>
+</body>
+</html>
